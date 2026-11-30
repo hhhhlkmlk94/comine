@@ -95,6 +95,12 @@ pub fn get_jni_env() -> Result<jni::AttachGuard<'static>, String> {
     vm.attach_current_thread().map_err(|e| e.to_string())
 }
 
+fn clear_pending_exception(env: &mut JNIEnv) {
+    if env.exception_check().unwrap_or(false) {
+        let _ = env.exception_clear();
+    }
+}
+
 pub fn get_activity() -> Result<&'static GlobalRef, String> {
     MAIN_ACTIVITY
         .get()
@@ -144,7 +150,10 @@ pub async fn start_android_job_jni(
                 JValue::Object(&j_title),
             ],
         )
-        .map_err(|e| format!("JNI call failed: {}", e))?;
+        .map_err(|e| {
+            clear_pending_exception(&mut env);
+            format!("JNI call failed: {}", e)
+        })?;
         Ok::<(), String>(())
     })
     .await
@@ -162,7 +171,10 @@ pub fn cancel_download_jni(job_id: &str) -> Result<(), String> {
         "(Ljava/lang/String;)V",
         &[JValue::Object(&j_job_id)],
     )
-    .map_err(|e| format!("JNI cancel failed: {}", e))?;
+    .map_err(|e| {
+        clear_pending_exception(&mut env);
+        format!("JNI cancel failed: {}", e)
+    })?;
     Ok(())
 }
 
@@ -199,7 +211,10 @@ pub async fn start_resolve_jni(
                 JValue::Object(&j_args),
             ],
         )
-        .map_err(|e| BackendError::Other(format!("JNI resolveStreaming call failed: {e}")))?;
+        .map_err(|e| {
+            clear_pending_exception(&mut env);
+            BackendError::Other(format!("JNI resolveStreaming call failed: {e}"))
+        })?;
         Ok::<(), BackendError>(())
     })
     .await
@@ -216,7 +231,10 @@ pub fn cancel_resolve_jni(resolve_id: &str) -> Result<(), String> {
         "(Ljava/lang/String;)Z",
         &[JValue::Object(&j_id)],
     )
-    .map_err(|e| format!("JNI cancelResolve failed: {e}"))?;
+    .map_err(|e| {
+        clear_pending_exception(&mut env);
+        format!("JNI cancelResolve failed: {e}")
+    })?;
     Ok(())
 }
 
@@ -230,7 +248,10 @@ pub fn pause_download_jni(job_id: &str) -> Result<(), String> {
         "(Ljava/lang/String;)V",
         &[JValue::Object(&j_job_id)],
     )
-    .map_err(|e| format!("JNI pause failed: {}", e))?;
+    .map_err(|e| {
+        clear_pending_exception(&mut env);
+        format!("JNI pause failed: {}", e)
+    })?;
     Ok(())
 }
 
@@ -283,9 +304,15 @@ pub fn update_ytdlp_channel_jni(channel: &str) -> Result<String, String> {
             "()Landroid/app/Application;",
             &[],
         )
-        .map_err(|e| format!("getApplication failed: {e}"))?
+        .map_err(|e| {
+            clear_pending_exception(&mut env);
+            format!("getApplication failed: {e}")
+        })?
         .l()
-        .map_err(|e| format!("getApplication return error: {e}"))?;
+        .map_err(|e| {
+            clear_pending_exception(&mut env);
+            format!("getApplication return error: {e}")
+        })?;
 
     let j_channel = env
         .new_string(channel)
@@ -298,15 +325,24 @@ pub fn update_ytdlp_channel_jni(channel: &str) -> Result<String, String> {
             "(Landroid/app/Application;Ljava/lang/String;)Ljava/lang/String;",
             &[JValue::Object(&app_obj), JValue::Object(&j_channel)],
         )
-        .map_err(|e| format!("JNI call failed: {e}"))?;
+        .map_err(|e| {
+            clear_pending_exception(&mut env);
+            format!("JNI call failed: {e}")
+        })?;
 
-    let jstr = result.l().map_err(|e| format!("JNI return error: {e}"))?;
+    let jstr = result.l().map_err(|e| {
+        clear_pending_exception(&mut env);
+        format!("JNI return error: {e}")
+    })?;
     if jstr.is_null() {
         return Err("updateChannel returned null".to_string());
     }
     let version: String = env
         .get_string((&jstr).into())
-        .map_err(|e| format!("JNI string read error: {e}"))?
+        .map_err(|e| {
+            clear_pending_exception(&mut env);
+            format!("JNI string read error: {e}")
+        })?
         .into();
 
     Ok(version)

@@ -61,8 +61,11 @@ object YtDlp {
         this.app = app
         Thread {
             runCatching { YoutubeDL.getInstance().init(app); initialized = true; Log.i(TAG, "yt-dlp ready") }
+                .onFailure { Log.e(TAG, "yt-dlp init failed: ${it.message}", it) }
             runCatching { FFmpeg.getInstance().init(app); ffmpegAvailable = true; Log.i(TAG, "ffmpeg ready") }
+                .onFailure { Log.e(TAG, "ffmpeg init failed: ${it.message}", it) }
             runCatching { Aria2c.getInstance().init(app); aria2Available = true; Log.i(TAG, "aria2 ready") }
+                .onFailure { Log.e(TAG, "aria2 init failed: ${it.message}", it) }
             if (initialized) {
                 Log.i(TAG, "yt-dlp version: ${getVersion(app)}")
             }
@@ -74,6 +77,10 @@ object YtDlp {
 
     @JvmStatic
     fun updateChannel(app: Application, channel: String): String {
+        if (!initialized) {
+            throw IllegalStateException("yt-dlp is not initialized yet")
+        }
+
         runCatching {
             val cl = YoutubeDL::class.java.classLoader ?: app.javaClass.classLoader
             if (cl != null) {

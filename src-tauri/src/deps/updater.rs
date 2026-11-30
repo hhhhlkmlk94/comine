@@ -59,6 +59,14 @@ pub fn start(app: &AppHandle) {
 }
 
 async fn run_ytdlp_self_update(app: &AppHandle) {
+    #[cfg(target_os = "android")]
+    {
+        // Avoid calling youtubedl-android's self-update automatically on startup unless auto-update is enabled.
+        if !crate::store_utils::get_bool(app, "autoUpdateDeps", false) {
+            return;
+        }
+    }
+
     match ytdlp::self_update_ytdlp(app.clone()).await {
         Ok(version) => info!("yt-dlp self-update complete: {}", version),
         Err(e) => warn!("yt-dlp self-update failed: {}", e),
