@@ -1,4 +1,24 @@
 <resources>
     <string name="app_name">comine</string>
     <string name="main_activity_title">comine</string>
+    <string name="notification_channel_downloads">Downloads</string>
+    <string name="notification_channel_downloads_desc">Shows download progress</string>
+    <string name="notification_channel_updates">App Updates</string>
+    <string name="notification_channel_updates_desc">Notifications about new app updates</string>
+    <string name="notification_saved">Saved</string>
+    <string name="notification_downloading">Downloading</string>
+    <string name="notification_downloading_count">Downloading %1$d file(s)</string>
+    <string name="notification_percent_complete">%1$d%% complete</string>
+    <string name="notification_eta_prefix">ETA %1$s</string>
+    <string name="notification_starting">Starting</string>
+    <string name="notification_running">Running</string>
+    <string name="action_share">Share</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_pause_all">Pause All</string>
+    <string name="action_cancel_all">Cancel All</string>
+    <string name="update_available_title">Update Available</string>
+    <string name="update_available_body">Version %1$s is ready to install</string>
+    <string name="update_available_body_prerelease">Version %1$s (pre-release) is ready to install</string>
+    <string name="share_logs">Share logs</string>
 </resources>

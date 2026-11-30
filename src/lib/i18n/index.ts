@@ -1,9 +1,10 @@
 import { writable, derived, get } from 'svelte/store';
 
+import zh from './locales/zh.json';
 import en from './locales/en.json';
 import ru from './locales/ru.json';
 
-export type Locale = 'en' | 'ru';
+export type Locale = 'zh' | 'en' | 'ru';
 
 export interface LocaleConfig {
   code: Locale;
@@ -12,16 +13,18 @@ export interface LocaleConfig {
 }
 
 export const locales: LocaleConfig[] = [
+  { code: 'zh', name: 'Simplified Chinese', nativeName: '简体中文' },
   { code: 'en', name: 'English', nativeName: 'English' },
   { code: 'ru', name: 'Russian', nativeName: 'Русский' },
 ];
 
 const translations: Record<Locale, typeof en> = {
+  zh,
   en,
   ru,
 };
 
-const DEFAULT_LOCALE: Locale = 'en';
+const DEFAULT_LOCALE: Locale = 'zh';
 const STORAGE_KEY = 'comine-locale';
 
 function getInitialLocale(): Locale {
@@ -30,11 +33,6 @@ function getInitialLocale(): Locale {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored && stored in translations) {
     return stored as Locale;
-  }
-
-  const browserLang = navigator.language.split('-')[0];
-  if (browserLang && browserLang in translations) {
-    return browserLang as Locale;
   }
 
   return DEFAULT_LOCALE;
@@ -96,7 +94,8 @@ function resolveTranslation(
 ): string {
   const translation = getNestedValue(translations[loc], key);
   if (translation !== undefined) return interpolate(translation, vars);
-  const fallback = getNestedValue(translations[DEFAULT_LOCALE], key);
+  const fallback =
+    getNestedValue(translations[DEFAULT_LOCALE], key) ?? getNestedValue(translations.en, key);
   if (fallback !== undefined) return interpolate(fallback, vars);
   console.warn(`[i18n] Missing translation: ${key}`);
   return key;

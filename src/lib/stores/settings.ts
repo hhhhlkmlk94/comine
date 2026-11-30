@@ -343,7 +343,7 @@ export const defaultSettings: AppSettings = {
   onboardingCompleted: false,
   onboardingVersion: 1,
 
-  language: 'en',
+  language: 'zh',
   startOnBoot: false,
   startMinimized: true,
   watchClipboard: true,

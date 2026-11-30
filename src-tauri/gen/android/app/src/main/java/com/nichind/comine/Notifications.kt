@@ -131,7 +131,7 @@ object DownloadNotifications {
                     append(" • ")
                 }
             }
-            append(info ?: "Saved")
+            append(info ?: ctx.getString(R.string.notification_saved))
         }
 
         val notifId = jobIdToNotificationId(jobId)
@@ -199,13 +199,14 @@ object DownloadNotifications {
 
                 val shareIntent = createShareIntent(ctx, outputPath)
                 if (shareIntent != null) {
+                    val shareLabel = ctx.getString(R.string.action_share)
                     val pendingShare = PendingIntent.getActivity(
                         ctx,
                         jobIdToNotificationId(outputPath) + 21,
-                        Intent.createChooser(shareIntent, "Share"),
+                        Intent.createChooser(shareIntent, shareLabel),
                         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
                     )
-                    builder.addAction(android.R.drawable.ic_menu_share, "Share", pendingShare)
+                    builder.addAction(android.R.drawable.ic_menu_share, shareLabel, pendingShare)
                 }
             }
         }
@@ -332,16 +333,16 @@ object DownloadNotifications {
 
         val title = if (activeCount == 1) {
             val j = activeJobs.firstOrNull()
-            j?.title ?: "Downloading"
+            j?.title ?: ctx.getString(R.string.notification_downloading)
         } else {
-            "Downloading $activeCount file(s)"
+            ctx.getString(R.string.notification_downloading_count, activeCount)
         }
 
         val text = if (activeCount == 1) {
             val j = activeJobs.firstOrNull()
-            j?.let { summarizeLine(it) } ?: "$avgProgress%"
+            j?.let { summarizeLine(ctx, it) } ?: "$avgProgress%"
         } else {
-            "$avgProgress% complete"
+            ctx.getString(R.string.notification_percent_complete, avgProgress)
         }
 
         val pauseAllIntent = PendingIntent.getService(
@@ -368,8 +369,8 @@ object DownloadNotifications {
             .setGroup(GROUP_KEY)
             .setGroupSummary(true)
             .setProgress(100, avgProgress, activeJobs.any { it.indeterminate })
-            .addAction(android.R.drawable.ic_media_pause, "Pause All", pauseAllIntent)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Cancel All", cancelAllIntent)
+            .addAction(android.R.drawable.ic_media_pause, ctx.getString(R.string.action_pause_all), pauseAllIntent)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, ctx.getString(R.string.action_cancel_all), cancelAllIntent)
             .build()
     }
 
@@ -418,13 +419,13 @@ object DownloadNotifications {
 
         val builder = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setContentTitle(state.title)
-            .setContentText(summarizeLine(state))
+            .setContentText(summarizeLine(ctx, state))
             .setSmallIcon(icon)
             .setContentIntent(openAppIntent)
             .setOnlyAlertOnce(true)
             .setOngoing(ongoing)
             .setGroup(GROUP_KEY)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Cancel", cancelIntent)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, ctx.getString(R.string.action_cancel), cancelIntent)
 
         if (canPause) {
             val pauseIntent = PendingIntent.getBroadcast(
@@ -437,7 +438,7 @@ object DownloadNotifications {
                 },
                 PendingIntent.FLAG_IMMUTABLE
             )
-            builder.addAction(android.R.drawable.ic_media_pause, "Pause", pauseIntent)
+            builder.addAction(android.R.drawable.ic_media_pause, ctx.getString(R.string.action_pause), pauseIntent)
         }
 
         when {
@@ -449,12 +450,23 @@ object DownloadNotifications {
         return builder.build()
     }
 
-    private fun summarizeLine(state: JobState): String {
+    private fun localizeStage(ctx: Context, stage: String): String {
+        return when (stage) {
+            "Downloading" -> ctx.getString(R.string.notification_downloading)
+            "Starting" -> ctx.getString(R.string.notification_starting)
+            "Running" -> ctx.getString(R.string.notification_running)
+            else -> stage
+        }
+    }
+
+    private fun summarizeLine(ctx: Context, state: JobState): String {
         val parts = mutableListOf<String>()
-        if (state.stage.isNotBlank()) parts.add(state.stage)
+        if (state.stage.isNotBlank()) parts.add(localizeStage(ctx, state.stage))
         state.progress?.let { parts.add("$it%") }
         state.speedBps?.takeIf { it > 0 }?.let { parts.add(formatSpeed(it)) }
-        state.etaSeconds?.takeIf { it >= 0 }?.let { parts.add("ETA ${formatEta(it)}") }
+        state.etaSeconds?.takeIf { it >= 0 }?.let {
+            parts.add(ctx.getString(R.string.notification_eta_prefix, formatEta(it)))
+        }
         return parts.joinToString(" • ")
     }
 
@@ -484,12 +496,13 @@ object DownloadNotifications {
 
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val ctx = appContext
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                CHANNEL_NAME,
+                ctx?.getString(R.string.notification_channel_downloads) ?: CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Shows download progress"
+                description = ctx?.getString(R.string.notification_channel_downloads_desc) ?: "Shows download progress"
                 setShowBadge(false)
             }
             notificationManager?.createNotificationChannel(channel)
@@ -527,12 +540,13 @@ object UpdateNotifications {
 
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val ctx = appContext
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                CHANNEL_NAME,
+                ctx?.getString(R.string.notification_channel_updates) ?: CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Notifications about new app updates"
+                description = ctx?.getString(R.string.notification_channel_updates_desc) ?: "Notifications about new app updates"
                 setShowBadge(true)
             }
             notificationManager?.createNotificationChannel(channel)
@@ -556,11 +570,11 @@ object UpdateNotifications {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val title = "Update Available"
+        val title = ctx.getString(R.string.update_available_title)
         val body = if (isPreRelease) {
-            "Version $version (pre-release) is ready to install"
+            ctx.getString(R.string.update_available_body_prerelease, version)
         } else {
-            "Version $version is ready to install"
+            ctx.getString(R.string.update_available_body, version)
         }
 
         val notification = NotificationCompat.Builder(ctx, CHANNEL_ID)

@@ -280,7 +280,7 @@ class DownloadService : Service() {
                 DownloadNotifications.complete(
                     jobId = jobId,
                     title = result.title ?: initialTitle,
-                    info = "Saved",
+                    info = getString(R.string.notification_saved),
                     outputPath = result.outputPath,
                     thumbnailUrl = result.thumbnail
                 )

@@ -550,7 +550,7 @@ class MainActivity : TauriActivity() {
           putExtra(Intent.EXTRA_SUBJECT, "Comine Logs $timestamp")
           addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivity(Intent.createChooser(intent, "Share logs"))
+        startActivity(Intent.createChooser(intent, getString(R.string.share_logs)))
       } catch (e: Exception) {
         Log.e(TAG, "Failed to share logs: ${e.message}")
       }

@@ -205,7 +205,7 @@ impl StatsStore {
             .clone()
             .unwrap_or_else(|| "0.0.0".to_string());
         let platform = current_platform();
-        let locale = crate::store_utils::get_str(app, "language", "en");
+        let locale = crate::store_utils::get_str(app, "language", "zh");
 
         let payload = serde_json::json!({
             "id": stats.installation_id,

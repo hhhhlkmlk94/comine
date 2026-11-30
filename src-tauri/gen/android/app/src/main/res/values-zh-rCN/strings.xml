@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Comine</string>
+    <string name="main_activity_title">Comine</string>
+    <string name="notification_channel_downloads">下载任务</string>
+    <string name="notification_channel_downloads_desc">显示下载进度</string>
+    <string name="notification_channel_updates">应用更新</string>
+    <string name="notification_channel_updates_desc">新版本更新通知</string>
+    <string name="notification_saved">已保存</string>
+    <string name="notification_downloading">正在下载</string>
+    <string name="notification_downloading_count">正在下载 %1$d 个文件</string>
+    <string name="notification_percent_complete">已完成 %1$d%%</string>
+    <string name="notification_eta_prefix">剩余 %1$s</string>
+    <string name="notification_starting">准备开始</string>
+    <string name="notification_running">运行中</string>
+    <string name="action_share">分享</string>
+    <string name="action_pause">暂停</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_pause_all">全部暂停</string>
+    <string name="action_cancel_all">全部取消</string>
+    <string name="update_available_title">发现新版本</string>
+    <string name="update_available_body">版本 %1$s 已准备好安装</string>
+    <string name="update_available_body_prerelease">版本 %1$s（预发布版）已准备好安装</string>
+    <string name="share_logs">分享日志</string>
+</resources>

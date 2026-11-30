@@ -26,6 +26,17 @@ struct TrayStrings {
 
 fn get_tray_strings(lang: &str) -> TrayStrings {
     match lang {
+        "zh" => TrayStrings {
+            show: "显示 Comine",
+            download_clipboard: "从剪贴板下载",
+            start_on_boot: "开机自启动",
+            watch_clipboard: "监听剪贴板",
+            pause_all: "全部暂停",
+            resume_all: "全部恢复",
+            recent_downloads: "最近下载",
+            no_recent_downloads: "暂无最近下载",
+            quit: "退出",
+        },
         "ru" => TrayStrings {
             show: "Показать Comine",
             download_clipboard: "Скачать из буфера",
@@ -72,7 +83,7 @@ fn build_tray_menu(
     app: &AppHandle,
     prefetched_history: Option<Vec<HistoryItem>>,
 ) -> Result<tauri::menu::Menu<tauri::Wry>, Box<dyn std::error::Error>> {
-    let lang = store_utils::get_str(app, "language", "en");
+    let lang = store_utils::get_str(app, "language", "zh");
     let s = get_tray_strings(&lang);
 
     let show = MenuItemBuilder::with_id("show", s.show).build(app)?;
